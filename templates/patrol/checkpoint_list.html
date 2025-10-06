@@ -5,6 +5,7 @@
 <form method="post" class="mb-4 space-y-2 bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
   {% csrf_token %}
   {{ form.as_p }}
+  <div id="map" class="h-64 w-full rounded-lg border border-gray-200 dark:border-gray-700"></div>
   <div class="flex gap-2">
     <button class="px-3 py-2 rounded bg-blue-600 text-white">Add Checkpoint</button>
     <button type="button" id="btnScanUUID" class="px-3 py-2 rounded border">Scan BLE UUID</button>
@@ -20,6 +21,8 @@
         <th class="p-2 text-left">UUID</th>
         <th class="p-2 text-left">Major</th>
         <th class="p-2 text-left">Minor</th>
+        <th class="p-2 text-left">Lat</th>
+        <th class="p-2 text-left">Lng</th>
       </tr>
     </thead>
     <tbody>
@@ -30,6 +33,8 @@
         <td class="p-2">{{ c.ibeacon_uuid }}</td>
         <td class="p-2">{{ c.major }}</td>
         <td class="p-2">{{ c.minor }}</td>
+        <td class="p-2">{{ c.latitude }}</td>
+        <td class="p-2">{{ c.longitude }}</td>
       </tr>
       {% empty %}
       <tr><td class="p-3" colspan="5">No checkpoints yet.</td></tr>
@@ -83,6 +88,68 @@
     }
   });
   
+  // Leaflet map integration
+  const leafletCss = document.createElement('link');
+  leafletCss.rel = 'stylesheet';
+  leafletCss.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+  document.head.appendChild(leafletCss);
+  const leafletScript = document.createElement('script');
+  leafletScript.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+  leafletScript.onload = () => {
+    if (!document.getElementById('map')) return;
+    const map = L.map('map');
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((pos)=>{
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        map.setView([lat, lng], 17);
+        initTilesAndMarker(map, lat, lng);
+      }, ()=>{
+        map.setView([0,0], 2);
+        initTilesAndMarker(map, 0, 0);
+      });
+    } else {
+      map.setView([0,0], 2);
+      initTilesAndMarker(map, 0, 0);
+    }
+  };
+  document.body.appendChild(leafletScript);
+
+  function initTilesAndMarker(map, lat, lng) {
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    const marker = L.marker([lat, lng], {draggable: true}).addTo(map);
+    // Create hidden inputs if not present
+    ensureGeoInputs();
+    setGeoInputs(lat, lng);
+    marker.on('dragend', ()=>{
+      const p = marker.getLatLng();
+      setGeoInputs(p.lat, p.lng);
+    });
+    map.on('click', (e)=>{
+      marker.setLatLng(e.latlng);
+      setGeoInputs(e.latlng.lat, e.latlng.lng);
+    });
+  }
+
+  function ensureGeoInputs(){
+    if (!document.getElementById('id_latitude')) {
+      const lat = document.createElement('input');
+      lat.type = 'hidden'; lat.name = 'latitude'; lat.id = 'id_latitude';
+      const lon = document.createElement('input');
+      lon.type = 'hidden'; lon.name = 'longitude'; lon.id = 'id_longitude';
+      const form = document.querySelector('form');
+      form.appendChild(lat); form.appendChild(lon);
+    }
+  }
+  function setGeoInputs(lat, lng){
+    const latEl = document.getElementById('id_latitude');
+    const lonEl = document.getElementById('id_longitude');
+    latEl.value = lat.toFixed(6);
+    lonEl.value = lng.toFixed(6);
+  }
 </script>
 {% endblock %}
 

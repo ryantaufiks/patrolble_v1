@@ -15,7 +15,7 @@ class PatrolRouteAdmin(admin.ModelAdmin):
 
 @admin.register(Checkpoint)
 class CheckpointAdmin(admin.ModelAdmin):
-    list_display = ("id", "name", "route", "ibeacon_uuid", "major", "minor")
+    list_display = ("id", "name", "route", "ibeacon_uuid", "major", "minor", "latitude", "longitude")
     list_filter = ("route",)
     search_fields = ("name", "ibeacon_uuid")
 
