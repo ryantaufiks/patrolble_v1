@@ -26,6 +26,17 @@ class SiteForm(forms.ModelForm):
     class Meta:
         model = Site
         fields = ['name', 'address']
+        widgets = {
+            'name': forms.TextInput(attrs={
+                'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900',
+                'placeholder': 'Site name',
+            }),
+            'address': forms.Textarea(attrs={
+                'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900',
+                'rows': 6,
+                'placeholder': 'Optional address',
+            }),
+        }
 
 
 class PatrolRouteForm(forms.ModelForm):
