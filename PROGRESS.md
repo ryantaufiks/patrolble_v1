@@ -6,3 +6,12 @@
 - 2025-10-06: Patrol URLs and officer pages added; migrations applied; navbar updated.
 - 2025-10-06: Added simple CRUD list/create pages for Site/Route/Checkpoint with access control.
 - 2025-10-06: Added CSV/PDF report exports; installed ReportLab.
+- Step 1 Checklist (Go-Live):
+  - Auth login/logout & roles (Admin/Manager/Officer) ✅
+  - Tailwind layout with dark/light toggle ✅
+  - Models: Site, PatrolRoute, Checkpoint, PatrolLog ✅
+  - Admin + CRUD pages for routes/checkpoints ✅
+  - Officer dashboard + BLE scan placeholder ✅
+  - Reports export: CSV/PDF ✅
+  - Seed default users/roles ◻️
+  - Deployment configs (ALLOWED_HOSTS/static) ◻️
