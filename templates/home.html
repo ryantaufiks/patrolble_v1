@@ -83,7 +83,17 @@
   function setupTiles(){
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
     markersLayer = L.layerGroup().addTo(map);
-    loadMarkers();
+    // clustering via Leaflet markercluster (lightweight CDN)
+    const clusterCss = document.createElement('link');
+    clusterCss.rel = 'stylesheet';
+    clusterCss.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';
+    document.head.appendChild(clusterCss);
+    const clusterScript = document.createElement('script');
+    clusterScript.src = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js';
+    clusterScript.onload = ()=>{ markersLayer = L.markerClusterGroup(); map.addLayer(markersLayer); loadMarkers(); };
+    document.body.appendChild(clusterScript);
+    // route polylines layer
+    window.routeLayer = L.layerGroup().addTo(map);
     document.getElementById('btnRefreshMap').addEventListener('click', loadMarkers);
     setInterval(loadMarkers, 15000);
   }
@@ -100,6 +110,17 @@
         // place unlocated in a cluster area or skip; here, skip adding to map but could list elsewhere
       }
     });
+    // draw routes
+    try {
+      const r = await fetch('/patrol/api/routes_geo/');
+      const rdata = await r.json();
+      window.routeLayer.clearLayers();
+      (rdata.routes||[]).forEach(rt => {
+        if ((rt.coords||[]).length > 1) {
+          L.polyline(rt.coords, {color: '#4f46e5', weight: 3, opacity: 0.7}).addTo(window.routeLayer);
+        }
+      });
+    } catch (e) {}
   }
 </script>
 {% endblock %}

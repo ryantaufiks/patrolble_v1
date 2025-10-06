@@ -141,4 +141,21 @@ def api_log_checkpoint(request):
     log = PatrolLog.objects.create(checkpoint=checkpoint, officer=request.user)
     return JsonResponse({'ok': True, 'log_id': log.id, 'timestamp': log.timestamp.isoformat()})
 
+
+@login_required
+def api_routes_geo(request):
+    routes = []
+    for route in PatrolRoute.objects.select_related('site').prefetch_related('checkpoints'):
+        coords = []
+        for c in route.checkpoints.all():
+            if c.latitude is not None and c.longitude is not None:
+                coords.append([float(c.latitude), float(c.longitude)])
+        routes.append({
+            'id': route.id,
+            'name': route.name,
+            'site': route.site.name,
+            'coords': coords,
+        })
+    return JsonResponse({'routes': routes})
+
 # Create your views here.

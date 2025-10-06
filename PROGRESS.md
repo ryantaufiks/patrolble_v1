@@ -24,3 +24,4 @@
 - 2025-10-06: Styled Site form widgets to match modern UI.
 - 2025-10-06: Map integration on checkpoint create (Leaflet) with draggable marker; added latitude/longitude fields and migration.
 - 2025-10-06: Dashboard map added with live markers and 15s auto-refresh; API includes last log + coords.
+- 2025-10-06: Dashboard map enhancements: clustering, route polylines, refreshed geo API.
