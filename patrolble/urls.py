@@ -22,5 +22,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('patrol/', include('patrol.urls')),
+    path('reports/', include('reports.urls')),
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
 ]
