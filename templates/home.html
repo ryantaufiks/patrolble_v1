@@ -1,23 +1,54 @@
 {% extends 'base.html' %}
 {% block title %}Home | PatrolBLE{% endblock %}
 {% block content %}
-<div class="space-y-4">
-    <h1 class="text-2xl font-semibold">Security Patrol Application</h1>
-    <p class="text-gray-600 dark:text-gray-300">Welcome. Use the admin to manage users, routes, and checkpoints. Authentication and roles will be added next.</p>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <a href="/admin/" class="p-4 rounded-lg border border-gray-200 dark:border-gray-800 hover:bg-gray-100/50 dark:hover:bg-gray-800/50">
-            <div class="font-medium">Admin</div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Manage data via Django Admin</div>
-        </a>
-        <div class="p-4 rounded-lg border border-gray-200 dark:border-gray-800">
-            <div class="font-medium">Officer</div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Patrol page and BLE scan placeholder will appear here</div>
-        </div>
-        <div class="p-4 rounded-lg border border-gray-200 dark:border-gray-800">
-            <div class="font-medium">Reports</div>
-            <div class="text-sm text-gray-500 dark:text-gray-400">Export to PDF/Excel planned</div>
-        </div>
+<div class="space-y-6">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="rounded-xl p-4 bg-gradient-to-br from-primary-50 to-white dark:from-gray-800 dark:to-gray-900 border border-primary-100 dark:border-gray-800">
+      <div class="text-xs text-gray-500 dark:text-gray-400">Sites</div>
+      <div class="text-2xl font-semibold">{{ metrics.sites }}</div>
     </div>
+    <div class="rounded-xl p-4 bg-gradient-to-br from-primary-50 to-white dark:from-gray-800 dark:to-gray-900 border border-primary-100 dark:border-gray-800">
+      <div class="text-xs text-gray-500 dark:text-gray-400">Routes</div>
+      <div class="text-2xl font-semibold">{{ metrics.routes }}</div>
+    </div>
+    <div class="rounded-xl p-4 bg-gradient-to-br from-primary-50 to-white dark:from-gray-800 dark:to-gray-900 border border-primary-100 dark:border-gray-800">
+      <div class="text-xs text-gray-500 dark:text-gray-400">Checkpoints</div>
+      <div class="text-2xl font-semibold">{{ metrics.checkpoints }}</div>
+    </div>
+    <div class="rounded-xl p-4 bg-gradient-to-br from-primary-50 to-white dark:from-gray-800 dark:to-gray-900 border border-primary-100 dark:border-gray-800">
+      <div class="text-xs text-gray-500 dark:text-gray-400">Logs</div>
+      <div class="text-2xl font-semibold">{{ metrics.logs }}</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+      <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-800">Recent Logs</div>
+      <table class="min-w-full text-sm">
+        <thead class="bg-gray-50 dark:bg-gray-800">
+          <tr><th class="p-2 text-left">Time</th><th class="p-2 text-left">Officer</th><th class="p-2 text-left">Location</th><th class="p-2 text-left">Checkpoint</th></tr>
+        </thead>
+        <tbody>
+          {% for l in recent_logs %}
+          <tr class="border-t border-gray-200 dark:border-gray-800">
+            <td class="p-2">{{ l.timestamp }}</td>
+            <td class="p-2">{{ l.officer.username }}</td>
+            <td class="p-2">{{ l.checkpoint.route.site.name }} / {{ l.checkpoint.route.name }}</td>
+            <td class="p-2">{{ l.checkpoint.name }}</td>
+          </tr>
+          {% empty %}
+          <tr><td class="p-3" colspan="4">No logs yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="rounded-xl border border-gray-200 dark:border-gray-800 p-4 space-y-2">
+      <div class="font-medium">Quick Actions</div>
+      <a href="/patrol/officer/scan/" class="block px-3 py-2 rounded bg-primary-600 text-white text-center">Open BLE Scan</a>
+      <a href="/patrol/checkpoints/" class="block px-3 py-2 rounded border text-center">Manage Checkpoints</a>
+      <a href="/reports/" class="block px-3 py-2 rounded border text-center">Reports</a>
+    </div>
+  </div>
 </div>
 {% endblock %}
 

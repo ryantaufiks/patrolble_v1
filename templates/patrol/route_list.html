@@ -2,13 +2,13 @@
 {% block title %}Routes | PatrolBLE{% endblock %}
 {% block content %}
 <h1 class="text-xl font-semibold mb-4">Routes</h1>
-<form method="post" class="mb-4 space-y-2 bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+<form method="post" class="mb-4 space-y-2 bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
   {% csrf_token %}
   {{ form.as_p }}
   <button class="px-3 py-2 rounded bg-blue-600 text-white">Add Route</button>
   <a href="{% url 'checkpoint_list' %}" class="ml-2 underline text-sm">Manage Checkpoints</a>
 </form>
-<div class="border border-gray-200 dark:border-gray-800 rounded overflow-hidden">
+<div class="border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden">
   <table class="min-w-full text-sm">
     <thead class="bg-gray-100 dark:bg-gray-800">
       <tr><th class="p-2 text-left">Site</th><th class="p-2 text-left">Name</th></tr>

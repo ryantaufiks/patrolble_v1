@@ -3,16 +3,19 @@
 {% block content %}
 <div class="flex items-center justify-between mb-4">
   <h1 class="text-xl font-semibold">Officer Dashboard</h1>
-  <a href="{% url 'ble_scan' %}" class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">Open BLE Scan</a>
+  <div class="flex gap-2">
+    <a href="{% url 'ble_scan' %}" class="px-3 py-2 rounded bg-primary-600 text-white">Open BLE Scan</a>
+    <a href="/reports/" class="px-3 py-2 rounded border">Reports</a>
   </div>
-<div class="space-y-2">
-  <h2 class="font-medium">Recent Logs</h2>
-  <div class="border border-gray-200 dark:border-gray-800 rounded overflow-hidden">
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+  <div class="rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+    <div class="px-4 py-2 bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-800">Recent Logs</div>
     <table class="min-w-full text-sm">
-      <thead class="bg-gray-100 dark:bg-gray-800">
+      <thead class="bg-gray-50 dark:bg-gray-800">
         <tr>
           <th class="text-left p-2">Checkpoint</th>
-          <th class="text-left p-2">Timestamp</th>
+          <th class="text-left p-2">Time</th>
         </tr>
       </thead>
       <tbody>
@@ -26,6 +29,13 @@
         {% endfor %}
       </tbody>
     </table>
+  </div>
+  <div class="rounded-xl border border-gray-200 dark:border-gray-800 p-4">
+    <div class="font-medium mb-2">Tips</div>
+    <ul class="list-disc pl-5 text-sm text-gray-600 dark:text-gray-300 space-y-1">
+      <li>Use HTTPS for reliable Web Bluetooth.</li>
+      <li>Load checkpoints before scanning.</li>
+    </ul>
   </div>
 </div>
 {% endblock %}
