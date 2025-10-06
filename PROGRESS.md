@@ -1,3 +1,4 @@
 # Realtime Progress
 - 2025-10-06: Project initialized with Django 5.1.1, venv created.
 - 2025-10-06: Apps created: accounts, patrol, reports.
+- 2025-10-06: Settings updated, templates/static configured, base + home pages created with theme toggle.

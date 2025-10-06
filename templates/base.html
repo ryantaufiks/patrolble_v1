@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full" id="htmlRoot">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}PatrolBLE{% endblock %}</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Persisted theme toggle using localStorage
+        (function() {
+            const stored = localStorage.getItem('theme');
+            const html = document.documentElement;
+            if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        })();
+        function toggleTheme() {
+            const html = document.documentElement;
+            const next = html.classList.toggle('dark') ? 'dark' : 'light';
+            localStorage.setItem('theme', next);
+        }
+    </script>
+</head>
+<body class="h-full bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+    <div class="min-h-screen">
+        <header class="border-b border-gray-200 dark:border-gray-800 bg-white/60 dark:bg-gray-900/60 backdrop-blur">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+                <a href="/" class="font-semibold">PatrolBLE</a>
+                <div class="flex items-center gap-3">
+                    {% if request.user.is_authenticated %}
+                        <span class="text-sm">{{ request.user.username }}</span>
+                        <a href="/admin/" class="text-sm underline">Admin</a>
+                    {% endif %}
+                    <button onclick="toggleTheme()" class="px-3 py-1 rounded border border-gray-300 dark:border-gray-700 text-sm">Toggle Theme</button>
+                </div>
+            </div>
+        </header>
+        <main class="max-w-6xl mx-auto px-4 py-6">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</body>
+</html>
+
+
