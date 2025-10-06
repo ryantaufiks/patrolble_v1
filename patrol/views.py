@@ -108,10 +108,25 @@ def checkpoint_list_create(request):
 
 @login_required
 def api_checkpoints(request):
-    data = list(
-        Checkpoint.objects.select_related('route', 'route__site')
-        .values('id', 'name', 'ibeacon_uuid', 'major', 'minor', 'route__name', 'route__site__name')
-    )
+    qs = Checkpoint.objects.select_related('route', 'route__site')
+    data = []
+    for c in qs:
+        last_log = c.logs.order_by('-timestamp').first()
+        data.append({
+            'id': c.id,
+            'name': c.name,
+            'ibeacon_uuid': c.ibeacon_uuid,
+            'major': c.major,
+            'minor': c.minor,
+            'route': c.route.name,
+            'site': c.route.site.name,
+            'latitude': float(c.latitude) if c.latitude is not None else None,
+            'longitude': float(c.longitude) if c.longitude is not None else None,
+            'last_log': {
+                'timestamp': last_log.timestamp.isoformat() if last_log else None,
+                'officer': last_log.officer.username if last_log else None,
+            }
+        })
     return JsonResponse({'checkpoints': data})
 
 
