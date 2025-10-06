@@ -9,7 +9,8 @@
     <button id="btnStop" class="px-3 py-2 rounded bg-gray-600 text-white hover:bg-gray-700">Stop</button>
     <button id="btnFetch" class="px-3 py-2 rounded bg-green-600 text-white hover:bg-green-700">Load Checkpoints</button>
   </div>
-  <div id="log" class="text-sm whitespace-pre-wrap border border-gray-200 dark:border-gray-800 rounded p-3 h-64 overflow-auto"></div>
+  <div id="map" class="h-64 w-full rounded border border-gray-200 dark:border-gray-800"></div>
+  <div id="log" class="text-sm whitespace-pre-wrap border border-gray-200 dark:border-gray-800 rounded p-3 h-40 overflow-auto"></div>
 </div>
 <script>
   const logEl = document.getElementById('log');
@@ -19,6 +20,7 @@
   }
   let scan;
   let checkpoints = [];
+  let map, userMarker, circle;
   document.getElementById('btnFetch').addEventListener('click', async ()=>{
     const res = await fetch('/patrol/api/checkpoints/');
     const data = await res.json();
@@ -68,6 +70,54 @@
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
     if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+
+  // Live location map
+  (function initMap(){
+    const link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(link);
+    const sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    sc.onload = ()=>{
+      map = L.map('map');
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(pos=>{
+          const latlng = [pos.coords.latitude, pos.coords.longitude];
+          if (!userMarker) {
+            map.setView(latlng, 17); userMarker = L.marker(latlng).addTo(map);
+            circle = L.circle(latlng, {radius: 50, color: '#4f46e5', fillOpacity: 0.05}).addTo(map);
+          } else {
+            userMarker.setLatLng(latlng);
+            circle.setLatLng(latlng);
+          }
+          highlightNearby(latlng);
+        }, err=>{ logLine('Geolocation error: '+err.message); }, {enableHighAccuracy: true});
+      }
+    };
+    document.body.appendChild(sc);
+  })();
+
+  function highlightNearby(latlng){
+    // simple highlight: log any checkpoint within 50m based on coordinates
+    for (const c of checkpoints) {
+      if (c.latitude && c.longitude) {
+        const d = haversine(latlng[0], latlng[1], c.latitude, c.longitude);
+        if (d < 0.05) { // 0.05 km = 50 m
+          logLine(`Nearby: ${c.name} (${Math.round(d*1000)}m)`);
+        }
+      }
+    }
+  }
+  function haversine(lat1, lon1, lat2, lon2){
+    function toRad(x){ return x*Math.PI/180; }
+    const R = 6371; // km
+    const dLat = toRad(lat2-lat1);
+    const dLon = toRad(lon2-lon1);
+    const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+    const c = 2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R*c;
   }
 </script>
 {% endblock %}

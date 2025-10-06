@@ -5,6 +5,7 @@ from .models import PatrolLog, Site, PatrolRoute, Checkpoint
 from django import forms
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
+from django.utils import timezone
 
 
 @login_required
@@ -134,6 +135,9 @@ def api_checkpoints(request):
 @require_POST
 def api_log_checkpoint(request):
     checkpoint_id = request.POST.get('checkpoint_id')
+    # Optional GPS-based log: accept lat/lng sent from client for future use
+    lat = request.POST.get('latitude')
+    lng = request.POST.get('longitude')
     try:
         checkpoint = Checkpoint.objects.get(pk=checkpoint_id)
     except Checkpoint.DoesNotExist:
