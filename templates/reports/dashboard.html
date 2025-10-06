@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Reports Dashboard | PatrolBLE{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Reports Dashboard</h1>
+<div class="mb-4 flex gap-3">
+  <a href="{% url 'export_logs_csv' %}" class="px-3 py-2 rounded bg-gray-700 text-white">Download CSV</a>
+  <a href="{% url 'export_logs_pdf' %}" class="px-3 py-2 rounded bg-gray-900 text-white">Download PDF</a>
+  <a href="/patrol/checkpoints/" class="px-3 py-2 rounded border">Manage Checkpoints</a>
+  <a href="/accounts/users/" class="px-3 py-2 rounded border">Manage Users</a>
+  </div>
+<div class="border border-gray-200 dark:border-gray-800 rounded overflow-hidden">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-100 dark:bg-gray-800">
+      <tr>
+        <th class="p-2 text-left">Timestamp</th>
+        <th class="p-2 text-left">Officer</th>
+        <th class="p-2 text-left">Site / Route</th>
+        <th class="p-2 text-left">Checkpoint</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr class="border-t border-gray-200 dark:border-gray-800">
+        <td class="p-2">{{ log.timestamp }}</td>
+        <td class="p-2">{{ log.officer.username }}</td>
+        <td class="p-2">{{ log.checkpoint.route.site.name }} / {{ log.checkpoint.route.name }}</td>
+        <td class="p-2">{{ log.checkpoint.name }}</td>
+      </tr>
+      {% empty %}
+      <tr><td class="p-3" colspan="4">No logs yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

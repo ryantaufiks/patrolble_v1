@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.utils import timezone
 import csv
 from patrol.models import PatrolLog
+from django.shortcuts import render
 
 
 def is_manager_or_admin(user):
@@ -58,5 +59,12 @@ def export_logs_pdf(request):
     p.showPage()
     p.save()
     return response
+
+
+@login_required
+@user_passes_test(is_manager_or_admin)
+def dashboard(request):
+    logs = PatrolLog.objects.select_related('checkpoint__route__site', 'officer').order_by('-timestamp')[:100]
+    return render(request, 'reports/dashboard.html', {'logs': logs})
 
 # Create your views here.

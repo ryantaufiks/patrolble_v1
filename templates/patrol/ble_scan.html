@@ -7,6 +7,7 @@
   <div class="flex gap-2">
     <button id="btnScan" class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">Start Scan</button>
     <button id="btnStop" class="px-3 py-2 rounded bg-gray-600 text-white hover:bg-gray-700">Stop</button>
+    <button id="btnFetch" class="px-3 py-2 rounded bg-green-600 text-white hover:bg-green-700">Load Checkpoints</button>
   </div>
   <div id="log" class="text-sm whitespace-pre-wrap border border-gray-200 dark:border-gray-800 rounded p-3 h-64 overflow-auto"></div>
 </div>
@@ -17,6 +18,13 @@
     logEl.scrollTop = logEl.scrollHeight;
   }
   let scan;
+  let checkpoints = [];
+  document.getElementById('btnFetch').addEventListener('click', async ()=>{
+    const res = await fetch('/patrol/api/checkpoints/');
+    const data = await res.json();
+    checkpoints = data.checkpoints || [];
+    logLine('Loaded ' + checkpoints.length + ' checkpoints');
+  });
   document.getElementById('btnScan').addEventListener('click', async () => {
     try {
       if (!('bluetooth' in navigator)) {
@@ -27,8 +35,17 @@
       if ('requestLEScan' in navigator.bluetooth) {
         scan = await navigator.bluetooth.requestLEScan({acceptAllAdvertisements: true});
         logLine('LE Scan started. Move near beacons...');
-        navigator.bluetooth.addEventListener('advertisementreceived', event => {
-          logLine(`Device: ${event.device?.name || 'Unknown'} RSSI: ${event.rssi}`);
+        navigator.bluetooth.addEventListener('advertisementreceived', async event => {
+          const deviceName = event.device?.name || 'Unknown';
+          logLine(`Device: ${deviceName} RSSI: ${event.rssi}`);
+          // naive match using name to checkpoint name as placeholder
+          const match = checkpoints.find(c => deviceName && deviceName.includes(c.name));
+          if (match) {
+            const form = new FormData();
+            form.append('checkpoint_id', match.id);
+            const res = await fetch('/patrol/api/log/', {method: 'POST', body: form, headers: {'X-CSRFToken': getCookie('csrftoken')}});
+            if (res.ok) logLine('Logged checkpoint: ' + match.name);
+          }
         });
       } else {
         // Fallback to requestDevice as a placeholder
@@ -43,6 +60,11 @@
     try { if (scan && scan.stop) scan.stop(); } catch {}
     logLine('Scan stopped.');
   });
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
 </script>
 {% endblock %}
 

@@ -17,3 +17,4 @@
   - Deployment configs (ALLOWED_HOSTS/static) ◻️
 - 2025-10-06: Seed command added; ALLOWED_HOSTS set for dev; created static dir.
 - 2025-10-06: Added README and requirements.txt with run instructions.
+- 2025-10-06: Best-practice updates: POST logout, Users management page, Patrol APIs, BLE logging, Reports dashboard.

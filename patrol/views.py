@@ -3,6 +3,8 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 from .models import PatrolLog, Site, PatrolRoute, Checkpoint
 from django import forms
+from django.views.decorators.http import require_POST
+from django.http import JsonResponse
 
 
 @login_required
@@ -78,5 +80,26 @@ def checkpoint_list_create(request):
         form = CheckpointForm()
     checkpoints = Checkpoint.objects.select_related('route', 'route__site').all()
     return render(request, 'patrol/checkpoint_list.html', {'form': form, 'checkpoints': checkpoints})
+
+
+@login_required
+def api_checkpoints(request):
+    data = list(
+        Checkpoint.objects.select_related('route', 'route__site')
+        .values('id', 'name', 'ibeacon_uuid', 'major', 'minor', 'route__name', 'route__site__name')
+    )
+    return JsonResponse({'checkpoints': data})
+
+
+@login_required
+@require_POST
+def api_log_checkpoint(request):
+    checkpoint_id = request.POST.get('checkpoint_id')
+    try:
+        checkpoint = Checkpoint.objects.get(pk=checkpoint_id)
+    except Checkpoint.DoesNotExist:
+        return JsonResponse({'error': 'Invalid checkpoint'}, status=400)
+    log = PatrolLog.objects.create(checkpoint=checkpoint, officer=request.user)
+    return JsonResponse({'ok': True, 'log_id': log.id, 'timestamp': log.timestamp.isoformat()})
 
 # Create your views here.

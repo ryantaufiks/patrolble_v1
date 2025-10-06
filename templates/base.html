@@ -31,10 +31,16 @@
                 <a href="/" class="font-semibold">PatrolBLE</a>
                 <nav class="flex items-center gap-3">
                     <a href="/patrol/officer/" class="text-sm underline">Officer</a>
+                    <a href="/patrol/sites/" class="text-sm underline">Routes</a>
+                    <a href="/reports/logs.csv" class="text-sm underline">Reports</a>
+                    <a href="/accounts/users/" class="text-sm underline">Users</a>
                     <a href="/admin/" class="text-sm underline">Admin</a>
                     {% if request.user.is_authenticated %}
                         <span class="text-sm">{{ request.user.username }}</span>
-                        <a href="/accounts/logout/" class="text-sm underline">Logout</a>
+                        <form method="post" action="/accounts/logout/" class="inline">
+                            {% csrf_token %}
+                            <button class="text-sm underline">Logout</button>
+                        </form>
                     {% else %}
                         <a href="/accounts/login/" class="text-sm underline">Login</a>
                     {% endif %}
