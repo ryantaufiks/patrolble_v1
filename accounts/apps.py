@@ -1,4 +1,5 @@
 from django.apps import AppConfig
+from django.db.models.signals import post_migrate
 
 
 class AccountsConfig(AppConfig):
@@ -6,7 +7,10 @@ class AccountsConfig(AppConfig):
     name = 'accounts'
 
     def ready(self):
-        from django.contrib.auth.models import Group
-        # Ensure default groups exist
-        for name in ['Admin', 'Manager', 'Security Officer']:
-            Group.objects.get_or_create(name=name)
+        # Create default groups after auth tables exist
+        def create_groups(sender, **kwargs):
+            from django.contrib.auth.models import Group
+            for name in ['Admin', 'Manager', 'Security Officer']:
+                Group.objects.get_or_create(name=name)
+
+        post_migrate.connect(create_groups, dispatch_uid='accounts.create_default_groups')

@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Officer | PatrolBLE{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-xl font-semibold">Officer Dashboard</h1>
+  <a href="{% url 'ble_scan' %}" class="px-3 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">Open BLE Scan</a>
+  </div>
+<div class="space-y-2">
+  <h2 class="font-medium">Recent Logs</h2>
+  <div class="border border-gray-200 dark:border-gray-800 rounded overflow-hidden">
+    <table class="min-w-full text-sm">
+      <thead class="bg-gray-100 dark:bg-gray-800">
+        <tr>
+          <th class="text-left p-2">Checkpoint</th>
+          <th class="text-left p-2">Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr class="border-t border-gray-200 dark:border-gray-800">
+          <td class="p-2">{{ log.checkpoint.name }}</td>
+          <td class="p-2">{{ log.timestamp }}</td>
+        </tr>
+        {% empty %}
+        <tr><td class="p-3" colspan="2">No logs yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+
