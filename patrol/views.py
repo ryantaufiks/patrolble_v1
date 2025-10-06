@@ -32,12 +32,23 @@ class PatrolRouteForm(forms.ModelForm):
     class Meta:
         model = PatrolRoute
         fields = ['site', 'name']
+        widgets = {
+            'site': forms.Select(attrs={'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900'}),
+            'name': forms.TextInput(attrs={'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900'}),
+        }
 
 
 class CheckpointForm(forms.ModelForm):
     class Meta:
         model = Checkpoint
         fields = ['route', 'name', 'ibeacon_uuid', 'major', 'minor']
+        widgets = {
+            'route': forms.Select(attrs={'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900'}),
+            'name': forms.TextInput(attrs={'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900'}),
+            'ibeacon_uuid': forms.TextInput(attrs={'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900', 'id': 'id_ibeacon_uuid'}),
+            'major': forms.NumberInput(attrs={'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900', 'id': 'id_major'}),
+            'minor': forms.NumberInput(attrs={'class': 'w-full px-3 py-2 rounded border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900', 'id': 'id_minor'}),
+        }
 
 
 @login_required

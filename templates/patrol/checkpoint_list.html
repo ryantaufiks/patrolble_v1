@@ -5,7 +5,10 @@
 <form method="post" class="mb-4 space-y-2 bg-white dark:bg-gray-800 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
   {% csrf_token %}
   {{ form.as_p }}
-  <button class="px-3 py-2 rounded bg-blue-600 text-white">Add Checkpoint</button>
+  <div class="flex gap-2">
+    <button class="px-3 py-2 rounded bg-blue-600 text-white">Add Checkpoint</button>
+    <button type="button" id="btnScanUUID" class="px-3 py-2 rounded border">Scan BLE UUID</button>
+  </div>
 </form>
 <div class="border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden">
   <table class="min-w-full text-sm">
@@ -33,6 +36,33 @@
     </tbody>
   </table>
 </div>
+<script>
+  // Attempt to auto-fill UUID/Major/Minor from BLE advertisement if supported
+  document.getElementById('btnScanUUID').addEventListener('click', async ()=>{
+    try {
+      if (!('bluetooth' in navigator)) { alert('Web Bluetooth not supported'); return; }
+      if ('requestLEScan' in navigator.bluetooth) {
+        const scan = await navigator.bluetooth.requestLEScan({acceptAllAdvertisements: true});
+        const onAdv = (event)=>{
+          // Some beacons include UUID/Major/Minor in manufacturerData; parsing is vendor-specific.
+          // As a heuristic, put device id into UUID field and RSSI mapped to major/minor placeholders.
+          document.getElementById('id_ibeacon_uuid').value = event.device?.id || event.device?.name || '';
+          if (document.getElementById('id_major')) document.getElementById('id_major').value = Math.max(0, (event.rssi||0) * -1);
+          document.removeEventListener('advertisementreceived', onAdv);
+          try { scan.stop(); } catch {}
+        };
+        navigator.bluetooth.addEventListener('advertisementreceived', onAdv, {once:true});
+        setTimeout(()=>{ try { scan.stop(); } catch {} }, 8000);
+      } else {
+        const device = await navigator.bluetooth.requestDevice({acceptAllDevices:true});
+        document.getElementById('id_ibeacon_uuid').value = device.id || device.name || '';
+      }
+    } catch (e) {
+      alert('Scan failed: ' + e.message);
+    }
+  });
+  
+</script>
 {% endblock %}
 
 
