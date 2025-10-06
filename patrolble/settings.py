@@ -38,7 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     # Local apps
-    'accounts',
+    'accounts.apps.AccountsConfig',
     'patrol',
     'reports',
 ]
