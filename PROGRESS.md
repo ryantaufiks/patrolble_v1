@@ -26,3 +26,4 @@
 - 2025-10-06: Dashboard map added with live markers and 15s auto-refresh; API includes last log + coords.
 - 2025-10-06: Dashboard map enhancements: clustering, route polylines, refreshed geo API.
 - 2025-10-06: Officer live location map on scan page; highlights checkpoints within 50m and supports GPS-assisted logging.
+- 2025-10-06: Added PatrolSession model and APIs (start/end, route checkpoints) for Step 2 mobile integration.

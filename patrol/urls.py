@@ -8,6 +8,9 @@ from .views import (
     api_checkpoints,
     api_log_checkpoint,
     api_routes_geo,
+    api_start_session,
+    api_end_session,
+    api_route_checkpoints,
 )
 
 
@@ -20,6 +23,9 @@ urlpatterns = [
     path('api/checkpoints/', api_checkpoints, name='api_checkpoints'),
     path('api/log/', api_log_checkpoint, name='api_log_checkpoint'),
     path('api/routes_geo/', api_routes_geo, name='api_routes_geo'),
+    path('api/session/start/', api_start_session, name='api_start_session'),
+    path('api/session/end/', api_end_session, name='api_end_session'),
+    path('api/route_checkpoints/', api_route_checkpoints, name='api_route_checkpoints'),
 ]
 
 

@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 
 
 class Site(models.Model):
@@ -42,5 +43,16 @@ class PatrolLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.officer} - {self.checkpoint} @ {self.timestamp}"
+
+
+class PatrolSession(models.Model):
+    officer = models.ForeignKey(get_user_model(), on_delete=models.CASCADE, related_name='patrol_sessions')
+    route = models.ForeignKey(PatrolRoute, on_delete=models.SET_NULL, null=True, blank=True)
+    started_at = models.DateTimeField(default=timezone.now)
+    ended_at = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def is_active(self) -> bool:
+        return self.ended_at is None
 
 # Create your models here.

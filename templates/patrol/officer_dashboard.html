@@ -6,6 +6,8 @@
   <div class="flex gap-2">
     <a href="{% url 'ble_scan' %}" class="px-3 py-2 rounded bg-primary-600 text-white">Open BLE Scan</a>
     <a href="/reports/" class="px-3 py-2 rounded border">Reports</a>
+    <button id="btnStart" class="px-3 py-2 rounded border">Start Session</button>
+    <button id="btnEnd" class="px-3 py-2 rounded border">End Session</button>
   </div>
 </div>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -37,7 +39,28 @@
       <li>Load checkpoints before scanning.</li>
     </ul>
   </div>
-</div>
+ </div>
+<script>
+  async function startSession(){
+    const form = new FormData();
+    const res = await fetch('/patrol/api/session/start/', {method:'POST', body:form, headers:{'X-CSRFToken': getCookie('csrftoken')}});
+    if (res.ok){ const d = await res.json(); localStorage.setItem('patrol_session_id', d.session_id); alert('Session started'); }
+  }
+  async function endSession(){
+    const sid = localStorage.getItem('patrol_session_id');
+    if (!sid) { alert('No active session'); return; }
+    const form = new FormData(); form.append('session_id', sid);
+    const res = await fetch('/patrol/api/session/end/', {method:'POST', body:form, headers:{'X-CSRFToken': getCookie('csrftoken')}});
+    if (res.ok){ localStorage.removeItem('patrol_session_id'); alert('Session ended'); }
+  }
+  function getCookie(name) {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+  }
+  document.getElementById('btnStart').addEventListener('click', startSession);
+  document.getElementById('btnEnd').addEventListener('click', endSession);
+</script>
 {% endblock %}
 
 

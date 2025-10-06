@@ -1,7 +1,7 @@
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import render, redirect
 from django.urls import reverse
-from .models import PatrolLog, Site, PatrolRoute, Checkpoint
+from .models import PatrolLog, Site, PatrolRoute, Checkpoint, PatrolSession
 from django import forms
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
@@ -161,5 +161,48 @@ def api_routes_geo(request):
             'coords': coords,
         })
     return JsonResponse({'routes': routes})
+
+
+@login_required
+@require_POST
+def api_start_session(request):
+    route_id = request.POST.get('route_id')
+    route = PatrolRoute.objects.filter(pk=route_id).first() if route_id else None
+    session = PatrolSession.objects.create(officer=request.user, route=route)
+    return JsonResponse({'ok': True, 'session_id': session.id, 'started_at': session.started_at.isoformat()})
+
+
+@login_required
+@require_POST
+def api_end_session(request):
+    sid = request.POST.get('session_id')
+    try:
+        session = PatrolSession.objects.get(pk=sid, officer=request.user, ended_at__isnull=True)
+    except PatrolSession.DoesNotExist:
+        return JsonResponse({'error': 'Invalid session'}, status=400)
+    session.ended_at = timezone.now()
+    session.save(update_fields=['ended_at'])
+    return JsonResponse({'ok': True, 'ended_at': session.ended_at.isoformat()})
+
+
+@login_required
+def api_route_checkpoints(request):
+    route_id = request.GET.get('route_id')
+    qs = Checkpoint.objects.select_related('route', 'route__site')
+    if route_id:
+        qs = qs.filter(route_id=route_id)
+    data = [
+        {
+            'id': c.id,
+            'name': c.name,
+            'latitude': float(c.latitude) if c.latitude is not None else None,
+            'longitude': float(c.longitude) if c.longitude is not None else None,
+            'ibeacon_uuid': c.ibeacon_uuid,
+            'major': c.major,
+            'minor': c.minor,
+        }
+        for c in qs
+    ]
+    return JsonResponse({'checkpoints': data})
 
 # Create your views here.
