@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Sites | PatrolBLE{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Sites</h1>
+<form method="post" class="mb-4 space-y-2 bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="px-3 py-2 rounded bg-blue-600 text-white">Add Site</button>
+  <a href="{% url 'route_list' %}" class="ml-2 underline text-sm">Manage Routes</a>
+</form>
+<ul class="list-disc pl-6">
+  {% for s in sites %}
+  <li>{{ s.name }}</li>
+  {% empty %}
+  <li>No sites yet.</li>
+  {% endfor %}
+  </ul>
+{% endblock %}
+
+

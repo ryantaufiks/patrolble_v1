@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Checkpoints | PatrolBLE{% endblock %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">Checkpoints</h1>
+<form method="post" class="mb-4 space-y-2 bg-white dark:bg-gray-800 p-4 rounded border border-gray-200 dark:border-gray-700">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="px-3 py-2 rounded bg-blue-600 text-white">Add Checkpoint</button>
+</form>
+<div class="border border-gray-200 dark:border-gray-800 rounded overflow-hidden">
+  <table class="min-w-full text-sm">
+    <thead class="bg-gray-100 dark:bg-gray-800">
+      <tr>
+        <th class="p-2 text-left">Route</th>
+        <th class="p-2 text-left">Name</th>
+        <th class="p-2 text-left">UUID</th>
+        <th class="p-2 text-left">Major</th>
+        <th class="p-2 text-left">Minor</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in checkpoints %}
+      <tr class="border-t border-gray-200 dark:border-gray-800">
+        <td class="p-2">{{ c.route.site.name }} / {{ c.route.name }}</td>
+        <td class="p-2">{{ c.name }}</td>
+        <td class="p-2">{{ c.ibeacon_uuid }}</td>
+        <td class="p-2">{{ c.major }}</td>
+        <td class="p-2">{{ c.minor }}</td>
+      </tr>
+      {% empty %}
+      <tr><td class="p-3" colspan="5">No checkpoints yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+
