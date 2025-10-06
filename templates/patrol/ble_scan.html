@@ -38,6 +38,10 @@
         navigator.bluetooth.addEventListener('advertisementreceived', async event => {
           const deviceName = event.device?.name || 'Unknown';
           logLine(`Device: ${deviceName} RSSI: ${event.rssi}`);
+          // RSSI threshold: ignore if weaker than -75 dBm (absolute > 75)
+          if (typeof event.rssi === 'number' && Math.abs(event.rssi) > 75) {
+            return;
+          }
           // naive match using name to checkpoint name as placeholder
           const match = checkpoints.find(c => deviceName && deviceName.includes(c.name));
           if (match) {

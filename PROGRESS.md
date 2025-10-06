@@ -20,3 +20,4 @@
 - 2025-10-06: Best-practice updates: POST logout, Users management page, Patrol APIs, BLE logging, Reports dashboard.
 - 2025-10-06: UI modernization: new navbar/theme, analytics dashboard, styled dashboards/forms.
 - 2025-10-06: Improved user creation (admin/manager), styled forms, BLE scan to auto-fill checkpoint UUID.
+- 2025-10-06: Added clipboard fallback for iBeacon UUID/major/minor; applied -75 dBm RSSI filter for patrol scan logging.
